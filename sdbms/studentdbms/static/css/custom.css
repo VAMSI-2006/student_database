@@ -1,0 +1,15 @@
+.student-table-container {
+    background-color: rgba(255, 255, 255, 0.95);
+    padding: 20px;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+.student-table {
+    background-color:chocolate;
+}
+
+.student-table th {
+    background-color: #343a40;
+    color: white;
+}

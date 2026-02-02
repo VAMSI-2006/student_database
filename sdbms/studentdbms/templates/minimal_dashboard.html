@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="content-container">
+    <h1>Dashboard</h1>
+    <p>Total Students: {{ student_count }}</p>
+    <div class="dashboard-links">
+        <a href="{{ url_for('main.students') }}" class="btn">View Students</a>
+        <a href="{{ url_for('main.attendance') }}" class="btn">View Attendance</a>
+        <a href="{{ url_for('main.grades') }}" class="btn">View Grades</a>
+    </div>
+    <form method="POST" action="{{ url_for('main.logout') }}" style="margin-top: 2rem;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <button type="submit" class="btn">Logout</button>
+    </form>
+</div>
+
+<style>
+    .dashboard-links {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+    .btn {
+        background: var(--primary-color);
+        color: white;
+        padding: 0.8rem 1.5rem;
+        border-radius: 6px;
+        text-decoration: none;
+        transition: all 0.3s;
+    }
+    .btn:hover {
+        background: var(--secondary-color);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+</style>
+{% endblock %}

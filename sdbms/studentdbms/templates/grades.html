@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Grades - Student DBMS{% endblock %}
+
+{% block content %}
+<div class="content-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <div class="grades-container">
+        <div class="grades-header">
+            <h2 class="grades-title">Grade Records</h2>
+            <div>
+                <form method="GET" action="{{ url_for('main.grades') }}" style="display:inline-block; margin-right: 10px;">
+                    <label for="subject-filter">Filter by Subject:</label>
+                    <select id="subject-filter" name="subject" onchange="this.form.submit()">
+                        <option value="">-- All Subjects --</option>
+                        {% for subject in subjects %}
+                            <option value="{{ subject }}" {% if subject == selected_subject %}selected{% endif %}>{{ subject }}</option>
+                        {% endfor %}
+                    </select>
+                    {% if selected_subject %}
+                        <a href="{{ url_for('main.grades') }}" class="btn btn-clear-filter" style="margin-left: 10px;">Clear</a>
+                    {% endif %}
+                </form>
+                <a href="{{ url_for('main.add_grade') }}" class="btn btn-add-grade">
+                    <i class="fas fa-plus"></i> Add New Grade
+                </a>
+                <form action="{{ url_for('main.send_low_grade_notifications') }}" method="POST" style="display:inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <button type="submit" class="btn btn-send-notification" style="margin-left: 10px;">
+                        <i class="fas fa-bell"></i> Send Notification for Low Grades
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="grades-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Subject</th>
+                        <th>Score</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if grades %}
+                    {% for grade, student in grades %}
+                    <tr>
+                        <td class="student-cell">
+                            {{ student.name if student else 'N/A' }}
+                        </td>
+                        <td class="subject-cell">
+                            {{ grade.subject if grade else 'N/A' }}
+                        </td>
+                        <td class="score-cell {% if grade and grade.score >= 80 %}score-success{% elif grade and grade.score >= 50 %}score-primary{% elif grade and grade.score %}score-danger{% endif %}">
+                            {{ grade.score if grade and grade.score is not none else 'N/A' }}
+                        </td>
+                        <td class="actions-cell">
+                            <div class="action-buttons-container">
+                                <a href="{{ url_for('main.edit_grade', id=grade.id) }}" class="btn btn-sm btn-warning action-btn">Edit</a>
+                                <form action="{{ url_for('main.delete_grade', id=grade.id) }}" method="POST" class="action-form">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                    <button type="submit" class="btn btn-sm btn-danger action-btn" onclick="return confirm('Are you sure?')">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="4" style="text-align: center;">No grades found</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .grades-container {
+        margin-top: 2rem;
+        background: white;
+        padding: 25px;
+        border-radius: 8px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+    }
+    .grades-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        border-bottom: 2px solid #f0f0f0;
+        padding-bottom: 1rem;
+    }
+    .btn-add-grade {
+        padding: 0.6rem 1.2rem;
+        background-color: #28a745;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+    .btn-add-grade:hover {
+        background-color: #218838;
+        transform: translateY(-2px);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .btn-add-grade i {
+        margin-right: 8px;
+    }
+    .grades-title {
+        color: #1a2a3a;
+        font-size: 1.8rem;
+        margin: 0;
+    }
+    .grades-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 2px solid #1a2a3a;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .grades-table th {
+        padding: 20px;
+        font-size: 1.3rem;
+        background-color: #1a2a3a;
+        color: white;
+        text-align: center;
+    }
+    .grades-table td {
+        padding: 18px;
+        vertical-align: middle;
+        font-size: 1.2rem;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    .grades-table tr:nth-child(even) {
+        background-color: #f2f5f7;
+    }
+    .grades-table tr:hover {
+        background-color: #e1e7eb;
+    }
+    .action-buttons-container {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+    }
+    .action-form {
+        margin: 0;
+    }
+    .action-btn {
+        min-width: 70px;
+    }
+        .score-success {
+            color: #28a745;
+        }
+        .score-primary {
+            color: #007bff;
+        }
+        .score-danger {
+            color: #dc3545;
+        }
+    </style>
+</div>
+{% endblock %}

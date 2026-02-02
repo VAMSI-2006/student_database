@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Student DBMS{% endblock %}
+
+{% block content %}
+<div class="content-container">
+    <h1>Dashboard</h1>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <div class="dashboard-grid">
+        <div class="dashboard-card" style="background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); color: white; border-top: 4px solid #fff;">
+            <h2><i class="fas fa-user-graduate" style="margin-right: 10px;"></i>Students</h2>
+            <p class="stat" style="color: #e0e0e0;">{{ student_count }}</p>
+            <a href="{{ url_for('students') }}" class="btn" style="background: #fff; color: #2575fc; font-weight: 600; box-shadow: 0 4px 10px rgba(255,255,255,0.3);">View All</a>
+        </div>
+        
+        <div class="dashboard-card" style="background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%); color: white; border-top: 4px solid #fff;">
+            <h2><i class="fas fa-calendar-check" style="margin-right: 10px;"></i>Recent Attendance</h2>
+            {% if attendance_stats.total_today > 0 %}
+                <p class="stat" style="color: #e0e0e0;">{{ attendance_stats.present_today }}/{{ attendance_stats.total_today }}</p>
+                <p>Present Today</p>
+            {% else %}
+                <p class="stat" style="color: #e0e0e0;">0/0</p>
+                <p>No attendance recorded today</p>
+            {% endif %}
+            <a href="{{ url_for('attendance') }}" class="btn" style="background: #fff; color: #ff4b2b; font-weight: 600; box-shadow: 0 4px 10px rgba(255,255,255,0.3);">View Attendance</a>
+        </div>
+        
+        <div class="dashboard-card" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; border-top: 4px solid #fff;">
+            <h2><i class="fas fa-chart-line" style="margin-right: 10px;"></i>Grades Summary</h2>
+            {% if grade_stats.average > 0 %}
+                <p class="stat" style="color: #e0e0e0;">{{ grade_stats.average }}%</p>
+                <p>Class Average</p>
+            {% else %}
+                <p class="stat" style="color: #e0e0e0;">0%</p>
+                <p>No grades recorded</p>
+            {% endif %}
+            <a href="{{ url_for('grades') }}" class="btn" style="background: #fff; color: #38ef7d; font-weight: 600; box-shadow: 0 4px 10px rgba(255,255,255,0.3);">View Grades</a>
+        </div>
+    </div>
+
+    <div class="charts-container" style="display: flex; gap: 25px; margin-top: 40px; flex-wrap: wrap;">
+        <div class="chart-card" style="flex: 1 1 45%; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 6px 15px rgba(0,0,0,0.1); transition: transform 0.3s ease, box-shadow 0.3s ease;">
+            <h2 style="color: var(--primary-color); font-weight: 600; letter-spacing: 0.05em;">Attendance Trend (Last 7 Days)</h2>
+            <canvas id="attendanceChart"></canvas>
+        </div>
+        
+        <div class="chart-card" style="flex: 1 1 45%; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 6px 15px rgba(0,0,0,0.1); transition: transform 0.3s ease, box-shadow 0.3s ease;">
+            <h2 style="color: var(--primary-color); font-weight: 600; letter-spacing: 0.05em;">Grade Distribution</h2>
+            <canvas id="gradesChart"></canvas>
+        </div>
+    </div>
+
+    <style>
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .dashboard-card {
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        
+        .dashboard-card h2 {
+            margin: 0 0 15px 0;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .stat {
+            font-size: 2.8rem;
+            font-weight: bold;
+            margin: 15px 0;
+            position: relative;
+        }
+        
+        .stat::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 3px;
+            background: rgba(255,255,255,0.7);
+            margin: 10px auto;
+        }
+        
+        .dashboard-card p {
+            color: #e0e0e0;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: white;
+            color: inherit;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-top: 15px;
+            transition: background 0.3s ease;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255,255,255,0.3);
+        }
+        
+        .btn:hover {
+            background: rgba(255,255,255,0.9);
+            transform: none;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-card {
+                padding: 20px;
+            }
+
+            .charts-container {
+                flex-direction: column;
+            }
+
+            .chart-card {
+                flex: 1 1 100%;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+{% endblock %}

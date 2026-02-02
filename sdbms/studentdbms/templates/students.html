@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/student-styles.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="content-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash-message flash-{{ category }}">
+                    {{ message }}
+                    <span class="close-btn" onclick="this.parentElement.style.display='none'">×</span>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <div class="students-container">
+        <div class="students-header">
+            <h2 class="students-title">Student Records</h2>
+            <div class="search-container">
+                <form method="GET" action="{{ url_for('main.students') }}" class="search-form">
+                    <input type="text" name="search" placeholder="Search by name, ID or parent email" 
+                           value="{{ search_query }}" class="search-input">
+                    <button type="submit" class="btn btn-search">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                    {% if search_query %}
+                    <a href="{{ url_for('main.students') }}" class="btn btn-clear">
+                        Clear
+                    </a>
+                    {% endif %}
+                </form>
+            </div>
+            <a href="{{ url_for('main.add_student') }}" class="btn btn-add-student">
+                <i class="fas fa-plus"></i> Add New Student
+            </a>
+        </div>
+        <div class="table-responsive" style="overflow-x:auto; max-width: 100%;">
+            <table class="table table-striped table-bordered table-hover" style="width: 100%; table-layout: auto;">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Gender</th>
+                        <th>Parent Email</th>
+                        <th>Class</th>
+                        <th>Date of Birth</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ student.id }}</td>
+                        <td class="student-name">{{ student.name }}</td>
+                        <td>{{ student.gender }}</td>
+                        <td>{{ student.parent_email }}</td>
+                        <td>{{ student.class_ or '-' }}</td>
+                        <td>{{ student.dob.strftime('%Y-%m-%d') if student.dob else '-' }}</td>
+                        <td class="action-buttons">
+                            <a href="{{ url_for('main.edit_student', id=student.id) }}" class="btn btn-sm btn-warning" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form action="{{ url_for('main.delete_student', id=student.id) }}" method="POST">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                <button type="submit" class="btn btn-sm btn-danger" title="Delete" onclick="return confirm('Are you sure?')">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .students-container {
+        margin-top: 2rem;
+        background: white;
+        padding: 20px 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+    }
+    .students-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        border-bottom: 2px solid #f0f0f0;
+        padding-bottom: 1rem;
+    }
+    .btn-add-student {
+        padding: 0.5rem 1rem;
+        background-color: #28a745;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+    .btn-add-student:hover {
+        background-color: #218838;
+        transform: translateY(-2px);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .btn-add-student i {
+        margin-right: 6px;
+    }
+    .students-title {
+        color: #1a2a3a;
+        font-size: 1.6rem;
+        margin: 0;
+    }
+    .table th {
+        padding: 12px 10px;
+        font-size: 1.1rem;
+        background-color: #1a2a3a;
+        color: white;
+        text-align: center;
+    }
+    .table td {
+        padding: 10px 8px;
+        vertical-align: middle;
+        font-size: 1rem;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    .table {
+        font-size: 1rem;
+        width: 100%;
+    }
+    .table tr:nth-child(even) {
+        background-color: #f9fbfc;
+    }
+    .table tr:hover {
+        background-color: #dbe6eb;
+    }
+    .table {
+        border: 1px solid #1a2a3a;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .btn-sm {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.85rem;
+        font-weight: 500;
+        margin: 0 2px;
+        min-width: 50px;
+    }
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        align-items: center;
+    }
+    .table td:nth-child(7) {
+        white-space: nowrap;
+    }
+</style>
+{% endblock %}

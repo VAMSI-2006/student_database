@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance - Student DBMS{% endblock %}
+
+{% block content %}
+<div class="content-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash-message flash-{{ category }}">
+                    {{ message }}
+                    <span class="close-btn" onclick="this.parentElement.style.display='none'">×</span>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <div class="attendance-container">
+        <div class="attendance-header">
+            <h2 class="attendance-title">Attendance Records</h2>
+            <a href="{{ url_for('main.mark_attendance') }}" class="btn btn-mark-attendance">
+                <i class="fas fa-calendar-plus"></i> Mark Attendance
+            </a>
+        </div>
+
+        <form method="GET" action="{{ url_for('main.attendance') }}" style="margin-top: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+            <label for="date" style="margin-bottom: 0;">Select Date to View Attendance:</label>
+            <input type="date" id="date" name="date" value="{{ selected_date or '' }}" required>
+            <button type="submit" class="btn btn-primary">View</button>
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('date').value=''; window.location.href='{{ url_for('main.attendance') }}';">Clear</button>
+        </form>
+        
+        <div class="attendance-table-container" style="margin-top: 1rem;">
+            <table class="attendance-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Student Name</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for attendance_record, student in attendance %}
+                    <tr>
+                        <td>{{ attendance_record.date.strftime('%Y-%m-%d') if attendance_record else 'N/A' }}</td>
+                        <td>{{ student.name if student else 'N/A' }}</td>
+                        <td>
+                            <span class="status-badge {{ 'present' if attendance_record and attendance_record.status else 'absent' }}">
+                                {{ 'Present' if attendance_record and attendance_record.status else 'Absent' }}
+                            </span>
+                        </td>
+                        <td class="actions">
+                            {% if attendance_record %}
+                            <a href="{{ url_for('main.edit_attendance', id=attendance_record.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                            <form action="{{ url_for('main.delete_attendance', id=attendance_record.id) }}" method="POST" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <style>
+        .attendance-container {
+            margin-top: 2rem;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+        .attendance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 1rem;
+        }
+        .btn-mark-attendance {
+            padding: 0.6rem 1.2rem;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .btn-mark-attendance:hover {
+            background-color: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .btn-mark-attendance i {
+            margin-right: 8px;
+        }
+        .attendance-title {
+            color: #1a2a3a;
+            font-size: 1.8rem;
+            margin: 0;
+        }
+        .attendance-table-container {
+            overflow-x: auto;
+        }
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .attendance-table th {
+            background-color: #1a2a3a;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .attendance-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .attendance-table tr:nth-child(even) {
+            background-color: #f2f5f7;
+        }
+        .attendance-table tr:hover {
+            background-color: #e1e7eb;
+        }
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .status-badge.present {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .status-badge.absent {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+    </style>
+</div>
+{% endblock %}
